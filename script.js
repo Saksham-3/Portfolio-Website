@@ -1,6 +1,5 @@
 let menu = document.querySelector('#menu-icon');
 let navbar = document.querySelector('.navbar');
-let navClose = document.querySelector('#nav-close');
 menu.setAttribute('role', 'button');
 menu.setAttribute('aria-label', 'Toggle navigation');
 menu.setAttribute('aria-expanded', 'false');
@@ -10,8 +9,6 @@ menu.onclick = (e) => {
     const expanded = menu.classList.toggle('bx-x');
     navbar.classList.toggle('active');
     menu.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    // show/hide close icon for clarity
-    if (navClose) navClose.style.display = expanded ? 'block' : 'none';
     // when opening, focus the first link for keyboard users
     if (expanded) {
         const firstLink = navbar.querySelector('a');
@@ -24,7 +21,6 @@ window.onscroll = () => {
     menu.classList.remove('bx-x');
     navbar.classList.remove('active');
     menu.setAttribute('aria-expanded', 'false');
-    if (navClose) navClose.style.display = 'none';
 };
 
 // close navbar when clicking outside
@@ -33,7 +29,6 @@ document.addEventListener('click', (e) => {
         menu.classList.remove('bx-x');
         navbar.classList.remove('active');
         menu.setAttribute('aria-expanded', 'false');
-        if (navClose) navClose.style.display = 'none';
     }
 });
 
@@ -43,7 +38,6 @@ document.querySelectorAll('.navbar a').forEach((link) => {
         menu.classList.remove('bx-x');
         navbar.classList.remove('active');
         menu.setAttribute('aria-expanded', 'false');
-        if (navClose) navClose.style.display = 'none';
     });
 });
 
@@ -53,20 +47,8 @@ navbar.addEventListener('click', (e) => {
         menu.classList.remove('bx-x');
         navbar.classList.remove('active');
         menu.setAttribute('aria-expanded', 'false');
-        if (navClose) navClose.style.display = 'none';
     }
 });
-
-// close button
-if (navClose) {
-    navClose.addEventListener('click', (e) => {
-        e.stopPropagation();
-        menu.classList.remove('bx-x');
-        navbar.classList.remove('active');
-        menu.setAttribute('aria-expanded', 'false');
-        navClose.style.display = 'none';
-    });
-}
 
 // close on Esc key and simple focus trap when navbar is open
 document.addEventListener('keydown', (e) => {
@@ -74,7 +56,6 @@ document.addEventListener('keydown', (e) => {
         menu.classList.remove('bx-x');
         navbar.classList.remove('active');
         menu.setAttribute('aria-expanded', 'false');
-        if (navClose) navClose.style.display = 'none';
     }
     if (navbar.classList.contains('active') && e.key === 'Tab') {
         const focusable = navbar.querySelectorAll('a');

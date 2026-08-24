@@ -623,15 +623,6 @@ body.loaded .reveal--load {
         transform: scaleY(1);
         visibility: visible;
     }
-    .navbar i#nav-close {
-        position: absolute;
-        top: 0.6rem;
-        right: 0.6rem;
-        font-size: 2.4rem;
-        color: var(--ink);
-        display: block;
-        cursor: pointer;
-    }
     .navbar a {
         display: block;
         width: 100%;
