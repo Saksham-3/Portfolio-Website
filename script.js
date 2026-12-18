@@ -1,140 +1,163 @@
-let menu = document.querySelector('#menu-icon');
-let navbar = document.querySelector('.navbar');
-menu.setAttribute('role', 'button');
-menu.setAttribute('aria-label', 'Toggle navigation');
-menu.setAttribute('aria-expanded', 'false');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-menu.onclick = (e) => {
-    e.stopPropagation(); // prevent click from bubbling to the document
-    const expanded = menu.classList.toggle('bx-x');
-    navbar.classList.toggle('active');
-    menu.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    // when opening, focus the first link for keyboard users
-    if (expanded) {
-        const firstLink = navbar.querySelector('a');
-        if (firstLink) firstLink.focus();
-    }
-};
+/* Header: solid background and small name once the page scrolls. */
+const header = document.querySelector('#header');
+const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+updateHeader();
+window.addEventListener('scroll', updateHeader, { passive: true });
 
-// close navbar on scroll
-window.onscroll = () => {
-    menu.classList.remove('bx-x');
-    navbar.classList.remove('active');
-    menu.setAttribute('aria-expanded', 'false');
-};
-
-// close navbar when clicking outside
-document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !navbar.contains(e.target)) {
-        menu.classList.remove('bx-x');
-        navbar.classList.remove('active');
-        menu.setAttribute('aria-expanded', 'false');
-    }
-});
-
-// close navbar when clicking a nav link (improves mobile UX)
-document.querySelectorAll('.navbar a').forEach((link) => {
-    link.addEventListener('click', () => {
-        menu.classList.remove('bx-x');
-        navbar.classList.remove('active');
-        menu.setAttribute('aria-expanded', 'false');
-    });
-});
-
-// close when clicking the visible overlay background (but not on links)
-navbar.addEventListener('click', (e) => {
-    if (e.target === navbar) {
-        menu.classList.remove('bx-x');
-        navbar.classList.remove('active');
-        menu.setAttribute('aria-expanded', 'false');
-    }
-});
-
-// close on Esc key and simple focus trap when navbar is open
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        menu.classList.remove('bx-x');
-        navbar.classList.remove('active');
-        menu.setAttribute('aria-expanded', 'false');
-    }
-    if (navbar.classList.contains('active') && e.key === 'Tab') {
-        const focusable = navbar.querySelectorAll('a');
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey) {
-            if (document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            }
-        } else {
-            if (document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    }
-});
-
-// play the hero's load-in sequence once the page is ready
-window.addEventListener('load', () => {
-    document.body.classList.add('loaded');
-});
-
-// reveal sections as they enter the viewport
-const scrollReveals = document.querySelectorAll('.reveal--scroll');
-if (scrollReveals.length && 'IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.15 }
-    );
-    scrollReveals.forEach((el) => revealObserver.observe(el));
-} else {
-    scrollReveals.forEach((el) => el.classList.add('is-visible'));
-}
-
-// highlight the nav link for the section currently in view
-const trackedSections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.navbar a');
-if (trackedSections.length && 'IntersectionObserver' in window) {
+/* Highlight the nav link for the section in view. */
+const navLinks = document.querySelectorAll('.nav a');
+const sections = document.querySelectorAll('main section[id]');
+if ('IntersectionObserver' in window) {
     const navObserver = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    const id = entry.target.getAttribute('id');
-                    navLinks.forEach((link) => {
-                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-                    });
-                }
+                if (!entry.isIntersecting) return;
+                const id = entry.target.id;
+                navLinks.forEach((link) => {
+                    if (link.getAttribute('href') === `#${id}`) link.setAttribute('aria-current', 'true');
+                    else link.removeAttribute('aria-current');
+                });
             });
         },
-        { rootMargin: '-45% 0px -45% 0px' }
+        { rootMargin: '-45% 0px -50% 0px' }
     );
-    trackedSections.forEach((section) => navObserver.observe(section));
+    sections.forEach((section) => navObserver.observe(section));
 }
 
-// contact card: copy the email address for visitors without a configured mail client
-const copyBtn = document.querySelector('#copy-email');
-const copyStatus = document.querySelector('#copy-status');
-if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-        const email = 'saksham.koh@gmail.com';
-        try {
-            await navigator.clipboard.writeText(email);
-            if (copyStatus) copyStatus.textContent = 'Copied to your clipboard.';
-        } catch (err) {
-            if (copyStatus) copyStatus.textContent = `Copy failed. The address is ${email}.`;
-        }
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => {
-            copyBtn.textContent = 'Copy';
-        }, 2000);
-    });
+/* Hero blocks play in on load; the rest reveal as they enter the viewport. */
+requestAnimationFrame(() => {
+    document.querySelectorAll('.hero .reveal').forEach((el) => el.classList.add('is-visible'));
+});
+const reveals = document.querySelectorAll('.reveal:not(.hero .reveal)');
+if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const revealObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+            });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -5% 0px' }
+    );
+    reveals.forEach((el) => revealObserver.observe(el));
+} else {
+    reveals.forEach((el) => el.classList.add('is-visible'));
 }
+
+/* Name "decrypts" once on load: each letter cycles through random glyphs, then locks. */
+const title = document.querySelector('#hero-title');
+const decrypt = () => {
+    const text = title.textContent.trim();
+    title.setAttribute('aria-label', text);
+    title.textContent = '';
+
+    const chars = [];
+    text.split(' ').forEach((word, wi) => {
+        if (wi > 0) title.append(' ');
+        const wordEl = document.createElement('span');
+        wordEl.className = 'word';
+        wordEl.setAttribute('aria-hidden', 'true');
+        [...word].forEach((letter) => {
+            const c = document.createElement('span');
+            c.className = 'char';
+            c.textContent = letter;
+            wordEl.append(c);
+            chars.push({ el: c, final: letter });
+        });
+        title.append(wordEl);
+    });
+
+    if (reduceMotion.matches) return;
+
+    // Lock each letter to its final width so scrambling never shifts the layout.
+    const widths = chars.map((c) => c.el.getBoundingClientRect().width);
+    chars.forEach((c, i) => {
+        c.el.style.width = `${widths[i]}px`;
+    });
+
+    const glyphs = 'ABCDEFGHKMNPRSTUVXYZ0123456789#$%&*/<>';
+    const start = performance.now();
+    const step = 55; // ms between each letter settling
+    const lead = 260; // scramble time before the first letter settles
+
+    const tick = (now) => {
+        const elapsed = now - start;
+        let done = true;
+        chars.forEach((c, i) => {
+            if (elapsed >= lead + i * step) {
+                if (c.el.textContent !== c.final) c.el.textContent = c.final;
+                c.el.classList.remove('is-scrambling');
+            } else {
+                done = false;
+                c.el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+                c.el.classList.add('is-scrambling');
+            }
+        });
+        if (!done) requestAnimationFrame(tick);
+        else chars.forEach((c) => (c.el.style.width = ''));
+    };
+    requestAnimationFrame(tick);
+};
+if (title) {
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(decrypt);
+}
+
+/* Projects: an index of names beside one detail panel on wide screens.
+   On phones every project is listed in full, so tabs are switched off. */
+const tablist = document.querySelector('.work-index');
+const tabs = [...document.querySelectorAll('.work-tab')];
+const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+const wide = window.matchMedia('(min-width: 761px)');
+let current = 0;
+
+const select = (index, focus = false) => {
+    current = index;
+    tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+    });
+    if (focus) tabs[index].focus();
+};
+
+const applyLayout = () => {
+    if (wide.matches) {
+        tablist.setAttribute('role', 'tablist');
+        panels.forEach((p) => p.setAttribute('role', 'tabpanel'));
+        select(current);
+    } else {
+        tablist.removeAttribute('role');
+        panels.forEach((p) => {
+            p.removeAttribute('role');
+            p.hidden = false;
+        });
+    }
+};
+
+tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    // Pointer users preview by hovering; keyboard users use arrows.
+    tab.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') select(i);
+    });
+    tab.addEventListener('keydown', (e) => {
+        const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+        if (e.key in keys) {
+            e.preventDefault();
+            select((i + keys[e.key] + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            select(0, true);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            select(tabs.length - 1, true);
+        }
+    });
+});
+
+applyLayout();
+wide.addEventListener('change', applyLayout);
