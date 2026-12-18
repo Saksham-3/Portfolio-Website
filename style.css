@@ -445,6 +445,10 @@ button {
     max-width: 62ch;
 }
 
+.about-body > p + p {
+    margin-top: 1.1rem;
+}
+
 .facts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
